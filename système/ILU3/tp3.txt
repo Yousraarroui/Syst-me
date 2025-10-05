@@ -1,0 +1,168 @@
+From Coq Require Import Arith List Lia.
+Import ListNotations.
+
+(* Écrire la fonction [insert] qui prend un entier [x] et une liste
+   triée [l] et retourne la liste triée avec [x] inséré au bon
+   endroit. *)
+(* On utilisera [x <=? y] (qui retourne un booléen) pour pouvoir faire
+   un if then else sur [x <= y] (qui n'est qu'une formule dans
+   Prop). *)
+Fixpoint insert (x : nat) (l : list nat) : list nat :=
+  []. (* remplacer [] par votre code *)
+
+Lemma insert_example : insert 3 [1; 2; 4] = [1; 2; 3; 4].
+Proof.
+(* TODO *)
+Admitted.
+
+Inductive path : nat -> list nat -> Prop :=
+  | PathNil : forall x, path x []
+  | PathCons : forall x x' l, x <= x' -> path x' l ->  path x (x' :: l).
+
+Inductive sorted : list nat -> Prop :=
+  | SortedNil : sorted []
+  | SortedCons : forall x l, path x l -> sorted (x :: l).
+
+(* On prouve maintenant que si [l] est triée, alors [insert x l] l'est
+   aussi. *)
+(* On pourra utiliser destruct sur la preuve de [sorted l]. *)
+(* On pourra utiliser [case Nat.leb_spec] pour distinguer les cas de
+   [x <=?  y]. *)
+(* On pourra lancer une induction sur la preuve de [path x' l]. *)
+Lemma sorted_insert : forall x l, sorted l -> sorted (insert x l).
+Proof.
+(* TODO *)
+Admitted.
+
+(* Écrire le tri par insertion en utilisant la fonction [insert]. *)
+Fixpoint tri_insertion (l : list nat) : list nat :=
+  []. (* remplacer [] par votre code *)
+
+Lemma tri_insertion_example : tri_insertion [1; 4; 3; 2; 3] = [1; 2; 3; 3; 4].
+Proof.
+(* TODO *)
+Admitted.
+
+Lemma tri_insertion_trie : forall l, sorted (tri_insertion l).
+Proof.
+(* TODO *)
+Admitted.
+
+(* Écrire une fonction [split l] qui coupe une liste [l] en deux sous
+   listes de même longueur (à un élément près). Voir l'exemple ci
+   dessous. *)
+Fixpoint split (l : list nat) : list nat * list nat :=
+  ([], []). (* remplace cette ligne par votre code *)
+
+Lemma split_example : split [1; 2; 3; 4; 5] = ([1; 3; 5], [2; 4]).
+Proof.
+(* TODO *)
+Admitted.
+
+(* Preuve plus difficile. *)
+(* On pourra utiliser "change (t) with (t')" pour remplacer [t] par
+   [t'] (quand [t] et [t'] sont convertibles (i.e. egaux à un calcul
+   près), si "simpl" simplifie trop de choses. *)
+(* Il y aura besoin d'un peu de preuve en avant, on pourra utiliser :
+   -   assert (Hx : prop).
+       { (* preuve de [prop] *) }
+     puis faire la preuve de [prop] puis continuer la preuve principale
+     avec la nouvelle hypothèse [Hx]
+   -   assert (Hx := preuve).
+     puis continuer la preuve principale avec la nouvelle hypothèse [Hx]. *)
+(* On pourra utiliser "revert Hx" qui est l'inverse de "intro Hx",
+   pour repasser une hypothèse dans le but, par exemple avant un "simpl"
+   ou un "case". *)
+Lemma length_split :
+  forall n l,
+    length l <= S (S n) ->
+    let (l1, l2) := split l in
+    length l1 <= S n /\ length l2 <= S n.
+Proof.
+(* TODO *)
+Admitted.
+
+(* On veut écrire une fonction [merge l1 l2] qui prend deux listes
+   triées [l1] et [l2] et les concatène en une nouvelle liste triée. *)
+(* Malheureusement, cette fonction n'est pas strictement récursive ni
+   sur [l1] ni sur [l2] mais sur la somme des longeurs de [l1] et
+   [l2], on utilise donc l'astuce du fuel pour convaincre Coq que la
+   fonction termine. *)
+Fixpoint merge_wfuel (f : nat) (l1 l2 : list nat) : list nat :=
+  match f with
+  | 0 => []
+  | S f => (* on pourra maintenant faire des appels récursifs
+              [merge_wfuel f l' l''] sans que [l'] soit un sous terme
+              strict de [l1] ni [l''] un sous terme strict de [l2]. *)
+      [] (* remplacer cette ligne par votre code *)
+  end.
+
+Definition merge l1 l2 := merge_wfuel (length l1 + length l2) l1 l2.
+
+Lemma merge_example : merge [1; 3; 5] [2; 4; 4] = [1; 2; 3; 4; 4; 5].
+Proof.
+(* TODO *)
+Admitted.
+
+(* Preuve difficile et assez longue, probablement à sauter puis y
+   revenir à la fin. *)
+(* On pourra faire "unfold merge" si "simpl" ne simplifie pas merge. *)
+(* Il faudra parfois utiliser "rewrite Nat.add_succ_r" pour que le
+   fuel ait la bonne forme pour pouvoir appliquer certaines hypothèses
+   de récurrence. *)
+Lemma path_merge :
+  forall x1 l1,
+    path x1 l1 ->
+    forall x2 l2,
+      path x2 l2 ->
+      ((x1 <= x2 -> path x1 (merge l1 (x2 :: l2)))
+       /\ (x2 <= x1 -> path x2 (merge (x1 :: l1) l2))).
+Proof.
+(* TODO *)
+Admitted.
+
+(* On pourra utiliser "case" sur les preuves de [sorted]. *)
+(* Il faudra parfois utiliser "rewrite Nat.add_succ_r" pour que le
+   fuel ait la bonne forme pour pouvoir appliquer [path_merge]. *)
+Lemma sorted_merge :
+  forall l1 l2, sorted l1 -> sorted l2 -> sorted (merge l1 l2).
+Proof.
+(* TODO *)
+Admitted.
+
+(* On utilise à nouveau du fuel. *)
+Fixpoint merge_sort_wfuel (f : nat) (l : list nat) : list nat :=
+  []. (* remplacer [] par votre code *)
+
+Definition merge_sort l := merge_sort_wfuel (length l) l.
+
+Lemma merge_sort_example : merge_sort [1; 4; 3; 2; 3] = [1; 2; 3; 3; 4].
+Proof.
+(* TODO *)
+Admitted.
+
+(* Preuve plus difficile. *)
+(* On pourra utiliser "change (t) with (t')" pour remplacer [t] par
+   [t'] (quand [t] et [t'] sont convertibles (i.e. egaux à un calcul
+   près), si "simpl" simplifie trop de choses. *)
+(* Il y aura besoin d'un peu de preuve en avant, on pourra utiliser :
+   -   assert (Hx : prop).
+       { (* preuve de [prop] *) }
+     puis faire la preuve de [prop] puis continuer la preuve principale
+     avec la nouvelle hypothèse [Hx]
+   -   assert (Hx := preuve).
+     puis continuer la preuve principale avec la nouvelle hypothèse [Hx]. *)
+(* On pourra utiliser "revert Hx" qui est l'inverse de "intro Hx",
+   pour repasser une hypothèse dans le but, par exemple avant un "simpl"
+   ou un "case". *)
+Lemma sorted_merge_sort_wfuel :
+  forall f l, length l <= f -> sorted (merge_sort_wfuel f l).
+Proof.
+(* TODO *)
+Admitted.
+
+(* facile *)
+Lemma sorted_merge_sort : forall l, sorted (merge_sort l).
+Proof.
+(* TODO *)
+Admitted.
